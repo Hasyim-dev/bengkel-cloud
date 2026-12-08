@@ -1,0 +1,149 @@
+<%- include('layout') %>
+<div class="hero-workshop mb-4 d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3">
+  <div>
+    <span class="badge bg-warning text-dark mb-2">
+      <i class="bi bi-cloud-check me-1"></i>Workshop Service & Sparepart System
+    </span>
+    <h3 class="fw-bold mb-1">Dashboard Bengkel</h3>
+    <p class="text-light text-opacity-75 mb-0">
+      Pantau antrean servis, stok sparepart kritis, dan riwayat kendaraan secara real-time.
+    </p>
+  </div>
+  <div class="d-flex gap-2">
+    <a href="/work-orders" class="btn btn-warning fw-semibold text-dark">
+      <i class="bi bi-plus-circle me-1"></i>Work Order Baru
+    </a>
+    <a href="/vehicles" class="btn btn-outline-light">
+      <i class="bi bi-person-plus me-1"></i>Data Kendaraan
+    </a>
+  </div>
+</div>
+
+<h4 class="mb-3">Dashboard Bengkel</h4>
+
+<div class="row g-3 mb-4">
+  <div class="col-md-4">
+    <div class="card shadow-sm border-0">
+      <div class="card-body">
+        <div class="text-muted small">Total Work Order</div>
+        <h3 class="mb-0"><%= stats.total_servis %></h3>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="card shadow-sm border-0">
+      <div class="card-body">
+        <div class="text-muted small">Servis Aktif (Antri / Dikerjakan)</div>
+        <h3 class="mb-0 text-primary"><%= stats.servis_aktif %></h3>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="card shadow-sm border-0">
+      <div class="card-body">
+        <div class="text-muted small">Pendapatan (Status Selesai)</div>
+        <h3 class="mb-0 text-success"><%= rupiah(stats.pendapatan) %></h3>
+      </div>
+    </div>
+  </div>
+</div>
+
+<% if (lowStock.length > 0) { %>
+  <div class="alert alert-warning shadow-sm">
+    <strong>Peringatan Stok Menipis:</strong>
+    <ul class="mb-0 mt-1">
+      <% lowStock.forEach(item => { %>
+        <li><strong><%= item.code %> - <%= item.name %></strong>: sisa <strong><%= item.stock %></strong> (batas minimum: <%= item.min_stock %>)</li>
+      <% }) %>
+    </ul>
+  </div>
+<% } %>
+
+<div class="card shadow-sm border-0 mb-4">
+  <div class="card-body">
+    <h5 class="card-title">Riwayat Servis per Plat Nomor</h5>
+    <form method="GET" action="/" class="row g-2 mb-3">
+      <div class="col-sm-8 col-md-6">
+        <input type="text" name="plate" class="form-control" placeholder="Cari plat nomor, misal: A 1234 XY" value="<%= plateQuery %>" />
+      </div>
+      <div class="col-auto">
+        <button type="submit" class="btn btn-dark">Cari Riwayat</button>
+        <% if (plateQuery) { %>
+          <a href="/" class="btn btn-outline-secondary">Reset</a>
+        <% } %>
+      </div>
+    </form>
+
+    <% if (plateQuery) { %>
+      <% if (historyOrders.length === 0) { %>
+        <p class="text-muted mb-0">Tidak ada riwayat servis untuk plat "<%= plateQuery %>".</p>
+      <% } else { %>
+        <div class="table-responsive">
+          <table class="table table-sm table-bordered align-middle mb-0">
+            <thead class="table-light">
+              <tr>
+                <th>Plat</th>
+                <th>Kendaraan</th>
+                <th>Keluhan</th>
+                <th>Mekanik</th>
+                <th>Status</th>
+                <th>Total Biaya</th>
+              </tr>
+            </thead>
+            <tbody>
+              <% historyOrders.forEach(o => { %>
+                <tr>
+                  <td><strong><%= o.plate_number %></strong></td>
+                  <td><%= o.brand %> <%= o.model %> (<%= o.customer_name %>)</td>
+                  <td><%= o.complaint %></td>
+                  <td><%= o.mechanic_name || '-' %></td>
+                  <td><span class="badge <%= badgeStatus(o.status) %>"><%= o.status %></span></td>
+                  <td><%= rupiah(o.total_cost) %></td>
+                </tr>
+              <% }) %>
+            </tbody>
+          </table>
+        </div>
+      <% } %>
+    <% } %>
+  </div>
+</div>
+
+<div class="card shadow-sm border-0">
+  <div class="card-body">
+    <h5 class="card-title">Servis Terbaru</h5>
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <thead class="table-light">
+          <tr>
+            <th>#</th>
+            <th>Plat Nomor</th>
+            <th>Motor</th>
+            <th>Keluhan</th>
+            <th>Mekanik</th>
+            <th>Status</th>
+            <th>Total Biaya</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% recentOrders.forEach(o => { %>
+            <tr>
+              <td><%= o.id %></td>
+              <td><strong><%= o.plate_number %></strong></td>
+              <td><%= o.brand %> <%= o.model %></td>
+              <td><%= o.complaint %></td>
+              <td><%= o.mechanic_name || '-' %></td>
+              <td><span class="badge <%= badgeStatus(o.status) %>"><%= o.status %></span></td>
+              <td><%= rupiah(o.total_cost) %></td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+</div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

@@ -1,0 +1,117 @@
+<%- include('layout') %>
+
+<h4 class="mb-3">Pelanggan & Kendaraan</h4>
+
+<div class="card shadow-sm border-0 mb-4">
+  <div class="card-body">
+    <h5 class="card-title">Tambah Pelanggan & Kendaraan Baru</h5>
+    <form method="POST" action="/vehicles" class="row g-2">
+      <div class="col-md-3">
+        <input type="text" name="name" class="form-control" placeholder="Nama Pelanggan" required />
+      </div>
+      <div class="col-md-2">
+        <input type="text" name="phone" class="form-control" placeholder="No. HP" required />
+      </div>
+      <div class="col-md-2">
+        <input type="text" name="plate_number" class="form-control" placeholder="Plat (B 1234 CD)" required />
+      </div>
+      <div class="col-md-2">
+        <input type="text" name="brand" class="form-control" placeholder="Merek (Honda)" required />
+      </div>
+      <div class="col-md-2">
+        <input type="text" name="model" class="form-control" placeholder="Model (Vario)" required />
+      </div>
+      <div class="col-md-1">
+        <input type="number" name="year" class="form-control" placeholder="Tahun" value="2022" required />
+      </div>
+      <div class="col-md-3">
+        <input type="text" name="address" class="form-control" placeholder="Alamat (opsional)" />
+      </div>
+      <div class="col-auto">
+        <button type="submit" class="btn btn-primary">Simpan Data</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="card shadow-sm border-0">
+  <div class="card-body">
+    <h5 class="card-title">Daftar Kendaraan Terdaftar</h5>
+    <div class="table-responsive">
+      <table class="table table-bordered align-middle mb-0">
+        <thead class="table-light">
+          <tr>
+            <th>Plat Nomor</th>
+            <th>Merek & Model</th>
+            <th>Tahun</th>
+            <th>Pelanggan</th>
+            <th>No. HP</th>
+            <th>Aksi</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% vehicles.forEach(v => { %>
+            <tr>
+              <td><strong><%= v.plate_number %></strong></td>
+              <td><%= v.brand %> <%= v.model %></td>
+              <td><%= v.year %></td>
+              <td><%= v.owner_name %></td>
+              <td><%= v.phone %></td>
+              <td class="d-flex gap-1">
+                <button class="btn btn-sm btn-outline-primary" data-bs-toggle="modal" data-bs-target="#editVeh<%= v.id %>">Edit</button>
+                <form method="POST" action="/vehicles/<%= v.id %>?_method=DELETE" onsubmit="return confirm('Hapus kendaraan ini?')">
+                  <button type="submit" class="btn btn-sm btn-outline-danger">Hapus</button>
+                </form>
+              </td>
+            </tr>
+
+            <div class="modal fade" id="editVeh<%= v.id %>" tabindex="-1">
+              <div class="modal-dialog">
+                <form method="POST" action="/vehicles/<%= v.id %>?_method=PUT" class="modal-content">
+                  <div class="modal-header">
+                    <h5 class="modal-title">Edit Kendaraan</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                  </div>
+                  <div class="modal-body row g-2">
+                    <div class="col-md-6">
+                      <label class="form-label small">Nama Pelanggan</label>
+                      <input type="text" name="owner_name" class="form-control" value="<%= v.owner_name %>" required />
+                    </div>
+                    <div class="col-md-6">
+                      <label class="form-label small">No. HP</label>
+                      <input type="text" name="phone" class="form-control" value="<%= v.phone %>" required />
+                    </div>
+                    <div class="col-md-6">
+                      <label class="form-label small">Plat Nomor</label>
+                      <input type="text" name="plate_number" class="form-control" value="<%= v.plate_number %>" required />
+                    </div>
+                    <div class="col-md-6">
+                      <label class="form-label small">Tahun</label>
+                      <input type="number" name="year" class="form-control" value="<%= v.year %>" required />
+                    </div>
+                    <div class="col-md-6">
+                      <label class="form-label small">Merek</label>
+                      <input type="text" name="brand" class="form-control" value="<%= v.brand %>" required />
+                    </div>
+                    <div class="col-md-6">
+                      <label class="form-label small">Model</label>
+                      <input type="text" name="model" class="form-control" value="<%= v.model %>" required />
+                    </div>
+                  </div>
+                  <div class="modal-footer">
+                    <button type="submit" class="btn btn-primary">Update</button>
+                  </div>
+                </form>
+              </div>
+            </div>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+</div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

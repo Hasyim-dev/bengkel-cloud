@@ -1,0 +1,100 @@
+<%- include('layout') %>
+
+<h4 class="mb-3">Work Order (Transaksi Servis)</h4>
+
+<% if (msg) { %>
+  <div class="alert alert-danger"><%= msg.replace(/\+/g, ' ') %></div>
+<% } %>
+
+<div class="card shadow-sm border-0 mb-4">
+  <div class="card-body">
+    <h5 class="card-title">Buat Work Order Baru</h5>
+    <form method="POST" action="/work-orders" class="row g-2">
+      <div class="col-md-3">
+        <select name="vehicle_id" class="form-select" required>
+          <option value="">-- Pilih Kendaraan --</option>
+          <% vehicles.forEach(v => { %>
+            <option value="<%= v.id %>"><%= v.plate_number %> - <%= v.brand %> <%= v.model %></option>
+          <% }) %>
+        </select>
+      </div>
+      <div class="col-md-2">
+        <select name="mechanic_id" class="form-select">
+          <option value="">-- Mekanik --</option>
+          <% mechanics.forEach(m => { %>
+            <option value="<%= m.id %>"><%= m.name %></option>
+          <% }) %>
+        </select>
+      </div>
+      <div class="col-md-4">
+        <input type="text" name="complaint" class="form-control" placeholder="Keluhan pelanggan" required />
+      </div>
+      <div class="col-md-2">
+        <input type="number" name="service_fee" class="form-control" placeholder="Biaya Jasa (Rp)" value="25000" required />
+      </div>
+      <div class="col-md-1">
+        <button type="submit" class="btn btn-primary w-100">Buat</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<% orders.forEach(o => { const orderItems = itemsByOrder[o.id] || []; %>
+  <div class="card shadow-sm border-0 mb-3">
+    <div class="card-body">
+      <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+        <div>
+          <strong>#<%= o.id %> | <%= o.plate_number %></strong> (<%= o.brand %> <%= o.model %> - <%= o.customer_name %>)
+          <span class="badge <%= badgeStatus(o.status) %> ms-2"><%= o.status %></span>
+        </div>
+        <div class="d-flex gap-2 align-items-center">
+          <form method="POST" action="/work-orders/<%= o.id %>/status" class="d-flex gap-1">
+            <select name="status" class="form-select form-select-sm">
+              <option value="Antri" <%= o.status === 'Antri' ? 'selected' : '' %>>Antri</option>
+              <option value="Dikerjakan" <%= o.status === 'Dikerjakan' ? 'selected' : '' %>>Dikerjakan</option>
+              <option value="Selesai" <%= o.status === 'Selesai' ? 'selected' : '' %>>Selesai</option>
+            </select>
+            <button type="submit" class="btn btn-sm btn-outline-dark">Update</button>
+          </form>
+          <form method="POST" action="/work-orders/<%= o.id %>?_method=DELETE" onsubmit="return confirm('Hapus work order ini?')">
+            <button type="submit" class="btn btn-sm btn-outline-danger">Hapus</button>
+          </form>
+        </div>
+      </div>
+
+      <p class="mb-2 small text-muted">
+        Keluhan: <strong><%= o.complaint %></strong> | Mekanik: <strong><%= o.mechanic_name || '-' %></strong> | Jasa: <strong><%= rupiah(o.service_fee) %></strong>
+      </p>
+
+      <% if (orderItems.length > 0) { %>
+        <ul class="list-group list-group-flush mb-2">
+          <% orderItems.forEach(it => { %>
+            <li class="list-group-item px-0 py-1 small d-flex justify-content-between">
+              <span><%= it.part_code %> - <%= it.part_name %> (x<%= it.qty %>)</span>
+              <span><%= rupiah(it.subtotal) %></span>
+            </li>
+          <% }) %>
+        </ul>
+      <% } %>
+
+      <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 pt-2 border-top">
+        <form method="POST" action="/work-orders/<%= o.id %>/add-part" class="d-flex gap-2 align-items-center">
+          <select name="sparepart_id" class="form-select form-select-sm" style="width: auto;" required>
+            <option value="">+ Tambah Sparepart</option>
+            <% parts.forEach(p => { %>
+              <option value="<%= p.id %>"><%= p.name %> (Stok: <%= p.stock %>, <%= rupiah(p.price) %>)</option>
+            <% }) %>
+          </select>
+          <input type="number" name="qty" class="form-control form-control-sm" style="width: 75px;" min="1" value="1" required />
+          <button type="submit" class="btn btn-sm btn-success">Pakai Part</button>
+        </form>
+        <div class="fw-bold">Total Biaya: <span class="text-success"><%= rupiah(o.total_cost) %></span></div>
+      </div>
+    </div>
+  </div>
+<% }) %>
+
+</div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
